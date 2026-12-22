@@ -12,3 +12,6 @@ Perfis 0 administrador da rede e 1 secretaria acompanham e aprovam na rede. 2 di
 
 ## Limites da demonstração
 Tutor por similaridade textual com respostas pré-escritas e leitura do navegador. Sem IA generativa, microfone ou Google Classroom. Conclusões declaradas pelo cliente não devem valer como avaliação oficial. Não há cadastro de redes pela interface. Antes de um piloto real, validar permissões e sessões na infraestrutura final, correção no servidor, privacidade de menores, retenção, acessibilidade, logs de acesso, recuperação, suporte, SLA e requisitos de cada edital. Sem certificação ou parceria oficial.
+
+## Trilhas comerciais
+Na entrada escolha o segmento. Gestão da rede abre a demonstração institucional anterior. Os cinco planos são hipóteses de preço, sem cobrança. O calendário é manual. O treino usa duas habilidades por segmento, com teste e verificação. O estimador Beta(1,1) prioriza a menor média posterior por habilidade. Repetições afetam essa estimativa, mas não acumulam XP adicional. Orientações pré-escritas por alternativa, sem modelo generativo. A trilha e o rascunho ficam no navegador, sem autenticação ou sincronização. Não usar para classificação oficial ou com dados reais.

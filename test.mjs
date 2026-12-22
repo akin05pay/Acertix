@@ -23,3 +23,13 @@ await assert.rejects(sql("insert into events(kind,detail) values('proposta','tes
 await assert.rejects(sql("update events set detail='x'"))
 await assert.rejects(sql("update members set role=0"))
 console.log('RLS OK')
+import {tracks,checks} from './catalog.js'
+tracks.flatMap(t=>t[5]).forEach((m,i)=>{
+ const explanations=m[5].split('|')
+ assert.equal(m[3].split('|').length,explanations.length)
+ assert.ok(explanations.every(Boolean)&&explanations[m[4]])
+ assert.equal(m[7].split('|').length,checks[i].length)
+ assert.deepEqual(checks[i].map((v,j)=>v?-1:j).filter(x=>x>=0),[m[8]])
+ assert.ok(m[9])
+})
+console.log('Catálogo OK')

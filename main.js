@@ -1,127 +1,96 @@
 import './style.css'
-import {createIcons,GraduationCap,LayoutDashboard,BookOpen,ShieldCheck,Users,ArrowRight,Target,Trophy,School,MessagesSquare,Download,Volume2,ClipboardList,Building2} from 'lucide'
-import {createClient} from '@supabase/supabase-js'
-const icons={GraduationCap,LayoutDashboard,BookOpen,ShieldCheck,Users,ArrowRight,Target,Trophy,School,MessagesSquare,Download,Volume2,ClipboardList,Building2}
-const env=import.meta.env, db=env.VITE_SUPABASE_URL&&env.VITE_SUPABASE_ANON_KEY?createClient(env.VITE_SUPABASE_URL,env.VITE_SUPABASE_ANON_KEY):null
-const roles=['Administrador','Secretaria','Direção','Coordenação','Professor','Aluno','Auditoria']
-const scope=['Plataforma','Rede municipal','EM Horizonte','EM Horizonte','6º A','6º A','Controle interno']
-const app=document.querySelector('#app'), modal=document.querySelector('dialog')
-const icon=n=>'<i data-lucide="'+n+'"></i>', escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-const btn=(s,a,c='')=>'<button class="'+c+'" data-action="'+a+'">'+s+'</button>'
-let role=1,page=0,member,events=JSON.parse(localStorage.ax||'[]'),question=0
-const missions=[
-['Frações equivalentes','Matemática • EF06MA07','Qual fração representa metade de uma pizza?', ['2/3','4/8','1/4'],1,'Divida oito fatias igualmente entre duas pessoas. Quantas cada uma recebe?'],
-['Pistas do texto','Português • Leitura','Lia abriu o guarda-chuva e desviou das poças. O que podemos inferir?', ['Choveu','Nevou','Está muito quente'],0,'Que fenômeno costuma formar poças de água?'],
-['Misturas do cotidiano','Ciências • EF06CI01','Qual mistura tem duas fases visíveis em repouso?', ['Água e sal dissolvido','Água e açúcar dissolvido','Água e óleo'],2,'Pense no tempero da salada. Qual ingrediente fica na superfície?']]
-const nav=['Visão geral','Missões','Tutor Edu','Melhorias','Governança'], symbols=['LayoutDashboard','BookOpen','MessagesSquare','ClipboardList','ShieldCheck']
-const allowed=()=>role===5?[0,1,2]:role===6?[0,3,4]:[0,1,2,3,4]
-const done=i=>events.some(e=>e.kind==='conclusao'&&e.detail===missions[i][0])
-const total=()=>missions.filter((_,i)=>done(i)).length
+import {tracks,checks} from './catalog'
+import {createIcons,GraduationCap,BookOpen,Target,ClipboardList,Trophy,School,ArrowRight,LayoutDashboard,Volume2} from 'lucide'
+const icons={GraduationCap,BookOpen,Target,ClipboardList,Trophy,School,ArrowRight,LayoutDashboard,Volume2}
+if(location.hash==='#rede') {
+ document.body.insertAdjacentHTML('beforeend','<a class="back" href="./">← Todas as trilhas</a>')
+ import('./rede')
+} else start()
+function start(){
+const root=document.querySelector('#app')
+let t=0,p=0,q=0,review=false,choice=null,data
+const read=()=>{data=JSON.parse(localStorage['study'+t]||'{"scores":[{},{}],"dates":{},"checked":[]}')}
+const save=()=>localStorage['study'+t]=JSON.stringify(data)
+const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+const ic=n=>'<i data-lucide="'+n+'"></i>'
+const button=(name,action,cls='primary')=>'<button class="'+cls+'" data-do="'+action+'">'+name+'</button>'
+const cash=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
+const topics=()=>tracks[t][5]
+const pages=['Minha trilha','Teste e reforço','Desempenho','Cronograma','Peça prática','Mensalidades']
+const prob=i=>{let s=data.scores[i];return (1+(s.right||0))/(2+(s.n||0))}
+const priority=()=>prob(1)<prob(0)?1:0
 function render(){
-app.innerHTML='<nav><div class="brand">'+icon('graduation-cap')+'<div>Acerti<span>X</span></div></div><small>Espaço educacional</small>'+allowed().map(i=>(i===3?'<small>Gestão</small>':'')+btn(icon(symbols[i])+nav[i],'page'+i,page===i?'active':'')).join('')+'</nav><main><header><div class="line">'+icon('building-2')+escape(member?.scope||scope[role])+'</div><div class="line">'+(member?roles[role]+btn('Sair','exit'):'<span class="tag warn">Demonstração</span><select aria-label="Simular perfil">'+roles.map((r,i)=>'<option value="'+i+'" '+(role===i?'selected':'')+'>'+r+'</option>').join('')+'</select>'+(db?btn('Entrar','login'):''))+'</div></header><section><h1>'+(page?nav[page]:role===5?'Olá, estudante!':'Painel de acompanhamento')+'</h1><p>'+(member?'Ambiente institucional':'Dados fictícios • Alterações salvas neste navegador')+'</p>'+[home,list,tutor,improvements,audit][page]()+'<footer>AcertiX • Ensino público &nbsp; / &nbsp; Não informe dados pessoais nesta demonstração.</footer></section></main>'
-createIcons({icons})
+let [name,title,desc]=tracks[t]
+let xp=data.scores.reduce((a,s)=>a+(s.pass?30:0)+(s.extra?20:0),0)
+root.innerHTML='<nav><div class="brand">'+ic('graduation-cap')+'<div>Acerti<span>X</span></div></div><small>Aprendizagem</small>'+pages.map((v,i)=>i===4&&t!==4?'':button(ic(['layout-dashboard','book-open','target','clipboard-list','graduation-cap','school'][i])+v,'p'+i,i===p?'active':'')).join('')+(t===0?'<small>Institucional</small><a href="#rede" id="network">Gestão da rede ↗</a>':'')+'</nav><main><header><select aria-label="Segmento">'+tracks.map(([n],i)=>'<option value="'+i+'" '+(t===i?'selected':'')+'>'+n+'</option>').join('')+'</select><div class="line"><span class="tag warn">Demonstração</span>'+ic('trophy')+xp+' XP</div></header><section><h1>'+(p?pages[p]:title)+'</h1><p>'+desc+'</p>'+[home,test,performancePage,schedule,piece,prices][p]()+'<footer>Exercícios autorais de demonstração • Dados locais neste navegador • Use apenas informações fictícias.</footer></section></main>'
+createIcons({icons});if(choice!==null){root.querySelectorAll('.option').forEach(el=>el.disabled=true);document.querySelector('#feedback')?.scrollIntoView({block:'nearest'})}
 }
 function home(){
-let student=role===5
-let stats=student?[['trophy','Pontos',total()*50+' XP'],['target','Missões',total()+'/3'],['graduation-cap','Nível',1+total()]]:member?[['book-open','Missões',3],['target','Conclusões',events.filter(e=>e.kind==='conclusao').length],['clipboard-list','Melhorias',events.filter(e=>e.kind==='proposta').length]]:[['school',role<2||role===6?'Escolas':'Turmas',role<2||role===6?'12':role===4?'1':'18'],['users','Estudantes',role<2||role===6?'4.860':role===4?'32':'540'],['target','Participação','84%']]
-return '<div class="stats">'+stats.map(([i,l,v])=>'<article class="line"><span class="icon">'+icon(i)+'</span><div><small>'+l+'</small><b>'+v+'</b></div></article>').join('')+'</div>'+(role===6?'':'<article class="hero"><img src="./edu.svg" alt=""><span class="tag">FALCÃO EDU</span><h2>'+(student?'Vamos praticar?':'Aprender com o Edu')+'</h2><p>Explore as missões do 6º ano com a ajuda do tutor interativo.</p>'+btn('Abrir missões '+icon('arrow-right'),'page1')+'</article>')+'<div class="grid"><article>'+(student?cards():member?log():chart())+'</article><article><h2>'+(student?'Minhas conquistas':'Atividade recente')+'</h2>'+(student?missions.map(([s],i)=>'<div class="item">'+icon('trophy')+' '+s+'<br><small>'+(done(i)?'Medalha conquistada':'Conclua a missão')+'</small></div>').join(''):log(3))+'</article></div>'
+return '<article class="hero"><img src="/edu.svg" alt=""><span class="tag">FALCÃO EDU</span><h2>'+['Recupere as bases','Avance na sua trilha','Treine para a prova','Revise a lei','Construa sua peça'][t]+'</h2><p>'+['Duas habilidades, com uma nova questão para verificar cada aprendizado.','Teste seus conhecimentos e leve as dúvidas para a tutoria.','Monte sua agenda com base na data do edital.','Escolha uma alternativa e descubra o fundamento jurídico.','Pratique uma apelação cível em um caso fictício.'][t]+'</p>'+button((t===4?'Redigir peça':t===2?'Planejar concurso':'Começar teste')+ic('arrow-right'),t===4?'p4':t===2?'p3':'p1','')+'</article><div class="grid"><article><h2>Ementa e exercícios</h2>'+topics().map(([s,d],i)=>'<div class="item"><b>'+s+'</b><p>'+d+'</p>'+button(data.scores[i].pass?'Revisar':'Praticar','q'+i,'')+'</div>').join('')+'</article><article><h2>Próxima atividade</h2><p>'+topics()[priority()][1]+'</p>'+(data.scores[priority()].miss?'<div class="chat">Relembre • '+esc(data.scores[priority()].miss)+'</div>':'')+button('Treinar agora','q'+priority())+'<hr><h2>'+cash(tracks[t][3])+'/mês</h2><p>'+(t<2?'Por aluno ativo':'Por pessoa')+' • Valor sugerido</p>'+button('Comparar planos','p5','')+'</article></div>'
 }
-function chart(){
-return '<div class="row"><h2>Participação semanal</h2><span class="tag">+12 p.p.</span></div><small>Alunos ativos nas últimas seis semanas</small><svg viewBox="0 0 480 165" class="chart" aria-label="72, 76, 74, 81, 79 e 84 por cento"><defs><linearGradient id="grad" x2="0" y2="1"><stop stop-color="#3684ff" stop-opacity=".32"/><stop offset="1" stop-color="#3684ff" stop-opacity=".02"/></linearGradient></defs>'+[90,80,70,60].map((v,i)=>'<text x="0" y="'+(18+40*i)+'" fill="#607393" font-size="12">'+v+'%</text><path stroke="#dde6f1" stroke-dasharray="4 4" d="M40 '+(14+i*40)+'h430"/>').join('')+'<path d="M49 86L130 70 211 78 292 50 373 58 454 38V134H49Z" fill="url(#grad)"/><path d="M49 86L130 70 211 78 292 50 373 58 454 38" fill="none" stroke="#1763ed" stroke-width="4"/>'+[86,70,78,50,58,38].map((y,i)=>'<circle cx="'+(49+i*81)+'" cy="'+y+'" r="5" fill="white" stroke="#1763ed" stroke-width="3"/><text x="'+(33+i*81)+'" y="157" font-size="11" fill="#607393">Sem. '+(i+1)+'</text>').join('')+'</svg>'
+function test(){
+let [subject,skill,prompt,options,correct,reasons,follow,opts,key,why]=topics()[q]
+let answer=review?key:correct
+let ok=choice===answer
+let feedback=review?(ok?why:checks[2*t+q][choice]+' '+why):reasons.split('|')[choice]
+return '<article><span class="tag">'+(review?'Verificação • 20 XP':'Questão '+(q+1)+' de 2 • 30 XP')+'</span><p>'+subject+' • '+skill+'</p><h2>'+(review?follow:prompt)+'</h2>'+(review?opts:options).split('|').map((a,i)=>button(String.fromCharCode(65+i)+'　'+a,'a'+i,'option '+(choice===i?ok?'good':'bad':''))).join('')+(choice===null?'<p>Selecione uma resposta para receber a orientação do Edu.</p>':'<div class="chat" aria-live="polite"><b>Edu • '+(ok?'Muito bem!':'Vamos revisar?')+'</b><p id="feedback">'+feedback+'</p>'+button(ic('volume-2')+' Ouvir','voice','')+'</div><div class="row">'+button('Tentar novamente','retry','')+(review?(q===0?button('Próxima questão','q1'):'')+button('Ver desempenho','p2'):button('Verificar aprendizado','review'))+'</div>')+'</article>'
 }
-function cards(){return '<h2>Trilha do 6º ano</h2>'+missions.map(([s,d],i)=>'<div class="row item"><div><b>'+s+'</b><br><small>'+d+'</small></div>'+btn(role!==5?'Visualizar':done(i)?'Revisar ✓':'Iniciar • 50 XP','quiz'+i,'primary')+'</div>').join('')}
-function list(){return '<article>'+cards()+'</article>'}
-function tutor(){return '<article><h2>Converse com o Falcão Edu</h2><p>Tutor local com respostas guiadas. Escolha uma missão e peça uma pista.</p>'+missions.map(([s],i)=>btn(s,'help'+i,'item')).join('')+'</article>'}
-function quiz(help=false){
-let [s,d,q,answers]=missions[question]
-modal.innerHTML='<div class="row"><b>'+s+'</b>'+btn('Fechar','close')+'</div><p>'+d+'</p><h3>'+q+'</h3>'+answers.map((a,i)=>btn(a,'answer'+i,'item')).join('')+'<div class="chat" aria-live="polite">'+(help?missions[question][5]:'Edu • Como você chegou à resposta?')+'</div><form id="ask"><input aria-label="Pergunte ao Edu" maxlength="180" placeholder="Peça uma dica ou explique sua dúvida"><div class="row">'+btn('Perguntar','ask','primary')+btn(icon('volume-2')+' Ouvir','listen')+'</div></form><small>Tutor local • Respostas guiadas</small>'
-if(!modal.open)modal.showModal()
-createIcons({icons})
+function performancePage(){
+return '<article><h2>Mapa de habilidades</h2><p>Priorizamos a menor taxa de acerto ajustada, somando um acerto e um erro virtuais para reduzir o peso de poucas respostas. É uma estimativa de treino.</p>'+topics().map(([s,d],i)=>{
+let r=data.scores[i]
+return '<div class="item"><b>'+s+'</b><p>'+d+'</p>'+(r.n?'<progress max="1" value="'+prob(i)+'"></progress><p>'+(r.right||0)+' de '+r.n+' acertos • '+Math.round(prob(i)*100)+'% ajustados</p>'+(r.extra?'<span class="tag">Verificação concluída</span>':'')+(r.miss?'<p>Última orientação • '+esc(r.miss)+'</p>':''):'<p>Ainda sem tentativas</p>')+button('Praticar','q'+i,'')+'</div>'}).join('')+button('Reforçar prioridade','q'+priority())+'</article>'
 }
-function log(n=100){
-let rows=member?events:events.concat(['Missão de Ciências publicada','Formação de professores','Revisão da trilha do 6º ano'].map(detail=>({detail,kind:'Exemplo',role:3})))
-return rows.slice(0,n).map(e=>'<div class="item"><b>'+escape(e.detail)+'</b><br><small>'+roles[e.role]+' • '+e.kind+(e.created?' • '+new Date(e.created).toLocaleString('pt-BR'):'')+'</small></div>').join('')||'Sem registros.'
+const iso=d=>d.toISOString().slice(0,10)
+function schedule(){
+let dates=data.dates,today=new Date(),day=iso(today),limit=dates.exam||iso(new Date(+today+28*86400000))
+let days=Math.round((Date.parse(limit)-Date.parse(day))/86400000)
+return '<div class="grid"><article><h2>'+(t===2?'Meu concurso':'Meu calendário')+'</h2><p>Preencha com as datas confirmadas pela instituição. Agenda manual.</p><form id="calendar">'+(t===2?'<label>Órgão e cargo<input name="name" maxlength="90" value="'+esc(dates.name)+'"></label>':'')+Object.entries(t>=2?{open:'Início da inscrição',close:'Fim da inscrição',fee:'Pagamento até',exam:'Prova'}:{exam:'Avaliação'}).map(([k,v])=>'<label>'+v+'<input type="date" name="'+k+'" '+(k==='exam'?'required':'')+' value="'+(k==='exam'?limit:dates[k]||'')+'"></label>').join('')+'<button class="primary">Atualizar cronograma</button></form></article><article><h2>'+esc(dates.name||'Plano de estudo')+'</h2><p>'+(dates.exam?'Agenda salva':'Exemplo de quatro semanas')+'</p>'+(days<0?'A data já passou. Atualize o calendário.':days===0?'Hoje é o dia da prova.':['Diagnóstico','Reforço • '+topics()[priority()][0],'Prática • '+topics()[1-priority()][0],'Revisão dos erros',t===4?'Redação de peça':'Miniteste'].map((task,i)=>'<div class="item"><small>'+new Date(Date.parse(day)+Math.floor(i*days/5)*86400000).toLocaleDateString('pt-BR',{timeZone:'UTC'})+'</small>'+button(task,['p1','q'+priority(),'q'+(1-priority()),'p2',t===4?'p4':'p1'][i],'')+'</div>').join(''))+'</article></div>'
 }
-function audit(){return '<article><div class="row"><h2>Histórico de ações</h2>'+btn(icon('download')+' Exportar JSON','export')+'</div><p>Registros de conclusões e decisões no seu escopo.</p>'+log()+'</article>'}
-function improvements(){
-return '<article><h2>Plano de melhoria contínua</h2><p>Proposta → Revisão pedagógica → Aprovação da gestão</p>'+(role!==6&&role>=2?'<form id="proposal"><input required maxlength="200" placeholder="Descreva uma melhoria" aria-label="Nova melhoria">'+btn('Registrar proposta','submit','primary')+'</form>':(role===6?'Somente leitura':'Acompanhamento e aprovação'))+ (events.filter(e=>e.kind==='proposta').map(e=>{
-let last=events.find(a=>a.parent===e.id)||e
-return '<div class="item"><b>'+escape(e.detail)+'</b> <span class="tag">'+last.kind+'</span><p>'+escape(last===e?'':last.detail)+'</p>'+((last===e&&[2,3].includes(role))||(last.kind==='revisada'&&[0,1,2].includes(role))?btn(last===e?'Revisar':'Aprovar','move'+e.id):'')+'</div>'
-}).join('')||'<p>Nenhuma proposta registrada.</p>')+'</article>'
+function piece(){
+return '<article><h2>Caso fictício • Apelação</h2><p>Na 2ª Vara Cível de Vila Azul, a sentença condenou Ana a pagar dívida já quitada. O recibo assinado pelo credor está nos autos e foi considerado insuficiente. A intimação ocorreu hoje. Redija a interposição e as razões para reformar a sentença.</p><textarea aria-label="Rascunho" placeholder="Escreva sua peça aqui…">'+esc(data.text)+'</textarea><h3>Autoavaliação • '+data.checked.filter(Boolean).length+'/5</h3>'+['Enderecei ao juízo de origem e identifiquei as partes','Justifiquei cabimento e tempestividade','Tratei do preparo ou da dispensa aplicável','Confrontei o fundamento da sentença com o recibo e o art. 320 do Código Civil','Pedi provimento para reformar a sentença e julgar improcedente a cobrança'].map((s,i)=>'<label class="line item"><input type="checkbox" value="'+i+'" '+(data.checked[i]?'checked':'')+'>'+s+'</label>').join('')+'<p>Rascunho salvo localmente. Sem correção oficial.</p></article>'
 }
-async function load(){
-if(db&&(await db.auth.getSession()).data.session){
-let {data}=await db.from('members').select().single()
-if(!data){await db.auth.signOut();alert('Conta sem vínculo autorizado.');return}
-member=data;role=data.role
-let result=await db.from('events').select().order('created',{ascending:false})
-if(result.error)throw result.error
-events=result.data
+function prices(){
+return '<article><h2>Estimativa mensal</h2><p>Preços sugeridos para validação comercial. Sem cobrança ou contratação. Na rede pública, o orçamento depende do edital, implantação e suporte.</p><label>Alunos ativos para os planos escolares<input type="number" min="1" max="1000000" value="100" id="qty"></label>'+tracks.map(([s,,,price,d],i)=>'<div class="item"><div class="row"><h3>'+s+'</h3><b>'+cash(price)+(i<2?' / aluno':' / pessoa')+'</b></div><p>'+d+'</p><div class="row">'+(i<2?'<strong>'+cash(price*100)+'/mês</strong>':'')+button('Ver trilha','t'+i,'')+'</div></div>').join('')+'</article>'
+}
+function switchTo(i){t=i;read();p=q=0;choice=null;review=false;render()}
+root.onchange=e=>{
+let a=e.target
+if(a.tagName==='SELECT')switchTo(+a.value)
+if(a.type==='checkbox'){data.checked[a.value]=a.checked;save();render()}
+}
+root.oninput=e=>{
+let a=e.target
+if(a.tagName==='TEXTAREA'){data.text=a.value;save()}
+if(a.id==='qty')root.querySelectorAll('strong').forEach((s,i)=>s.textContent=a.validity.valid&&a.value?cash(+a.value*tracks[i][3])+'/mês':'Confira a quantidade')
+}
+root.onsubmit=e=>{
+e.preventDefault()
+let d=Object.fromEntries(new FormData(e.target))
+if(d.open&&d.close&&d.open>d.close||[d.open,d.close,d.fee].some(v=>v>d.exam))return alert('Confira a ordem das datas.')
+data.dates=d;save();render()
+}
+root.onclick=e=>{
+if(e.target.closest('#network')){e.preventDefault();location.hash='rede';location.reload();return}
+let a=e.target.closest('button')?.dataset.do
+if(!a)return
+let i=+a.at(-1)
+if(a==='voice'){
+if(!window.speechSynthesis)return alert('Leitura indisponível')
+let u=new SpeechSynthesisUtterance(document.querySelector('#feedback').innerText);u.lang='pt-BR';speechSynthesis.cancel();speechSynthesis.speak(u);return}
+if(a[0]==='t')return switchTo(i)
+if(a[0]==='p'||a[0]==='q'){p=a[0]==='q'?1:i;q=a[0]==='q'?i:0;review=false;choice=null}
+if(a==='review'){review=true;choice=null}
+if(a==='retry')choice=null
+if(a[0]==='a'){
+if(choice!==null){document.querySelector('#feedback').scrollIntoView({block:'center'});return}
+choice=i
+let s=data.scores[q],m=topics()[q]
+s.n=(s.n||0)+1
+if(i===m[review?8:4]){s.right=(s.right||0)+1;s[review?'extra':'pass']=true}
+else s.miss=review?checks[2*t+q][i]+' '+m[9]:m[5].split('|')[i]
+save()
 }
 render()
 }
-async function save(kind,detail,parent=null){
-let e={kind,detail,parent}
-if(member){
-let {error}=await db.from('events').insert(e)
-if(error)return alert('Operação recusada. Confira o perfil e a etapa.')
-await load()
-}else{
-events.unshift({...e,id:crypto.randomUUID(),role,created:new Date().toISOString()})
-localStorage.ax=JSON.stringify(events);render()
+switchTo(0)
 }
-}
-app.onchange=e=>{if(e.target.tagName!=='SELECT')return;role=+e.target.value;page=0;render()}
-document.addEventListener('click',async e=>{
-let a=e.target.closest('button')?.dataset.action
-if(!a||['ask','submit','auth'].includes(a))return
-e.preventDefault()
-let i=Number(a.at(-1))
-if(a.startsWith('page')&&allowed().includes(i)){page=i;render()}
-if(a.startsWith('quiz')||a.startsWith('help')){question=i;quiz(a.startsWith('help'))}
-let chat=modal.querySelector('.chat')
-if(a==='close')modal.close()
-if(a==='listen'){
-if(!window.speechSynthesis)return alert('Leitura indisponível neste navegador.')
-let u=new SpeechSynthesisUtterance(missions[question][2]+' '+chat.textContent);u.lang='pt-BR';speechSynthesis.cancel();speechSynthesis.speak(u)}
-if(a.startsWith('answer')){
-let m=missions[question],award=role===5&&!done(question)
-chat.textContent=i===m[4]?'Muito bem! '+(award?'':'Resposta correta.'):'Tente outra vez. '+m[5]
-if(i===m[4]&&award){await save('conclusao',m[0]);if(done(question))chat.textContent+='Você ganhou 50 XP e uma medalha!'}
-}
-if(a.startsWith('move')){
-let id=a.slice(4),note=prompt('Registre a justificativa da decisão')
-if(note?.trim())await save(events.some(e=>e.parent===id)?'aprovada':'revisada',note.trim().slice(0,200),id)
-}
-if(a==='export'){
-let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(events,null,2)],{type:'application/json'}));link.download='acertix-registros.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)}
-if(a==='exit'){await db.auth.signOut();location.reload()}
-if(a==='login'){modal.innerHTML='<form id="signin"><h2>Acesso institucional</h2><input required type="email" placeholder="E-mail"><input required type="password" placeholder="Senha">'+btn('Entrar','auth','primary')+btn('Cancelar','close')+'</form>';modal.showModal()}
-})
-document.onsubmit=async e=>{
-e.preventDefault()
-let form=e.target,input=form.querySelector('input').value.trim()
-if(form.id==='proposal'&&input)await save('proposta',input)
-if(form.id==='signin'){
-let {error}=await db.auth.signInWithPassword({email:input,password:form.querySelector('[type=password]').value})
-if(error)return alert('Não foi possível entrar.')
-location.reload()}
-if(form.id==='ask'){
-modal.querySelector('.chat').textContent=reply(input);form.reset()}
-}
-// Nearest example classification with character trigrams. No conversation leaves the browser.
-function reply(input){
-const grams=s=>new Set((' '+s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')+' ').match(/(?=(...))/g)?.map((_,i)=>(' '+s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')+' ').slice(i,i+3))||[])
-let samples=[
-['oi ola bom dia tudo bem','Olá! Vamos resolver a questão juntos?'],
-['qual resposta certa gabarito resultado','Antes de escolher, explique o que você já sabe. '+missions[question][5]],
-['não sei ajuda dica pista não entendi',missions[question][5]],
-['fração frações denominador pizza metade dividir','O número de baixo indica o total de partes iguais. O de cima conta quantas usamos. Metade significa usar uma de cada duas.'],
-['inferir leitura texto pista lia chuva','Inferir é descobrir algo pelas pistas. O que as poças dizem sobre o tempo?'],
-['mistura fases óleo água sal','Cada porção visivelmente diferente é uma fase. Veja se algum líquido fica separado do outro.']]
-let best=.09,out='Posso ajudar com frações, leitura e misturas. Peça uma dica ou converse com seu professor.'
-let a=grams(input)
-for(let [s,r] of samples){let b=grams(s),score=[...a].filter(g=>b.has(g)).length/Math.sqrt(a.size*b.size);if(score>best){best=score;out=r}}
-return out
-}
-load().catch(()=>{app.textContent='Falha ao carregar o vínculo institucional. Recarregue a página.'})
