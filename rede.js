@@ -1,3 +1,4 @@
+import {controls,stop,speakSchool} from './voice'
 import './style.css'
 import {createIcons,GraduationCap,LayoutDashboard,BookOpen,ShieldCheck,Users,ArrowRight,Target,Trophy,School,MessagesSquare,Download,Volume2,ClipboardList,Building2} from 'lucide'
 import {createClient} from '@supabase/supabase-js'
@@ -9,10 +10,7 @@ const app=document.querySelector('#app'), modal=document.querySelector('dialog')
 const icon=n=>'<i data-lucide="'+n+'"></i>', escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const btn=(s,a,c='')=>'<button class="'+c+'" data-action="'+a+'">'+s+'</button>'
 let role=1,page=0,member,events=JSON.parse(localStorage.ax||'[]'),question=0
-const missions=[
-['Frações equivalentes','Matemática • EF06MA07','Qual fração representa metade de uma pizza?', ['2/3','4/8','1/4'],1,'Divida oito fatias igualmente entre duas pessoas. Quantas cada uma recebe?'],
-['Pistas do texto','Português • Leitura','Lia abriu o guarda-chuva e desviou das poças. O que podemos inferir?', ['Choveu','Nevou','Está muito quente'],0,'Que fenômeno costuma formar poças de água?'],
-['Misturas do cotidiano','Ciências • EF06CI01','Qual mistura tem duas fases visíveis em repouso?', ['Água e sal dissolvido','Água e açúcar dissolvido','Água e óleo'],2,'Pense no tempero da salada. Qual ingrediente fica na superfície?']]
+import {missions,answers} from './school.js'
 const nav=['Visão geral','Missões','Tutor Edu','Melhorias','Governança'], symbols=['LayoutDashboard','BookOpen','MessagesSquare','ClipboardList','ShieldCheck']
 const allowed=()=>role===5?[0,1,2]:role===6?[0,3,4]:[0,1,2,3,4]
 const done=i=>events.some(e=>e.kind==='conclusao'&&e.detail===missions[i][0])
@@ -33,9 +31,9 @@ function cards(){return '<h2>Trilha do 6º ano</h2>'+missions.map(([s,d],i)=>'<d
 function list(){return '<article>'+cards()+'</article>'}
 function tutor(){return '<article><h2>Converse com o Falcão Edu</h2><p>Tutor local com respostas guiadas. Escolha uma missão e peça uma pista.</p>'+missions.map(([s],i)=>btn(s,'help'+i,'item')).join('')+'</article>'}
 function quiz(help=false){
-let [s,d,q,answers]=missions[question]
-modal.innerHTML='<div class="row"><b>'+s+'</b>'+btn('Fechar','close')+'</div><p>'+d+'</p><h3>'+q+'</h3>'+answers.map((a,i)=>btn(a,'answer'+i,'item')).join('')+'<div class="chat" aria-live="polite">'+(help?missions[question][5]:'Edu • Como você chegou à resposta?')+'</div><form id="ask"><input aria-label="Pergunte ao Edu" maxlength="180" placeholder="Peça uma dica ou explique sua dúvida"><div class="row">'+btn('Perguntar','ask','primary')+btn(icon('volume-2')+' Ouvir','listen')+'</div></form><small>Tutor local • Respostas guiadas</small>'
-if(!modal.open)modal.showModal()
+let [s,d,q,options]=missions[question]
+modal.innerHTML='<div class="row"><b>'+s+'</b>'+btn('Fechar','close')+'</div><p>'+d+'</p><h3>'+q+'</h3>'+options.map((a,i)=>btn(a,'answer'+i,'item')).join('')+'<div class="chat" aria-live="polite">'+(help?missions[question][5]:answers[6])+'</div><form id="ask"><input aria-label="Pergunte ao Edu" maxlength="180" placeholder="Peça uma dica ou explique sua dúvida"><div class="row">'+btn('Perguntar','ask','primary')+btn(icon('volume-2')+' Ouvir','listen')+'</div></form>'+controls()+'<small>Tutor local • Respostas guiadas</small>'
+modal.onclose=stop;if(!modal.open)modal.showModal()
 createIcons({icons})
 }
 function log(n=100){
@@ -81,9 +79,7 @@ if(a.startsWith('page')&&allowed().includes(i)){page=i;render()}
 if(a.startsWith('quiz')||a.startsWith('help')){question=i;quiz(a.startsWith('help'))}
 let chat=modal.querySelector('.chat')
 if(a==='close')modal.close()
-if(a==='listen'){
-if(!window.speechSynthesis)return alert('Leitura indisponível neste navegador.')
-let u=new SpeechSynthesisUtterance(missions[question][2]+' '+chat.textContent);u.lang='pt-BR';speechSynthesis.cancel();speechSynthesis.speak(u)}
+if(a==='listen')return speakSchool(missions[question][2],chat.textContent)
 if(a.startsWith('answer')){
 let m=missions[question],award=role===5&&!done(question)
 chat.textContent=i===m[4]?'Muito bem! '+(award?'':'Resposta correta.'):'Tente outra vez. '+m[5]
@@ -113,13 +109,13 @@ modal.querySelector('.chat').textContent=reply(input);form.reset()}
 function reply(input){
 const grams=s=>new Set((' '+s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')+' ').match(/(?=(...))/g)?.map((_,i)=>(' '+s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')+' ').slice(i,i+3))||[])
 let samples=[
-['oi ola bom dia tudo bem','Olá! Vamos resolver a questão juntos?'],
-['qual resposta certa gabarito resultado','Antes de escolher, explique o que você já sabe. '+missions[question][5]],
+['oi ola bom dia tudo bem',answers[0]],
+['qual resposta certa gabarito resultado',answers[1]+' '+missions[question][5]],
 ['não sei ajuda dica pista não entendi',missions[question][5]],
-['fração frações denominador pizza metade dividir','O número de baixo indica o total de partes iguais. O de cima conta quantas usamos. Metade significa usar uma de cada duas.'],
-['inferir leitura texto pista lia chuva','Inferir é descobrir algo pelas pistas. O que as poças dizem sobre o tempo?'],
-['mistura fases óleo água sal','Cada porção visivelmente diferente é uma fase. Veja se algum líquido fica separado do outro.']]
-let best=.09,out='Posso ajudar com frações, leitura e misturas. Peça uma dica ou converse com seu professor.'
+['fração frações denominador pizza metade dividir',answers[2]],
+['inferir leitura texto pista lia chuva',answers[3]],
+['mistura fases óleo água sal',answers[4]]]
+let best=.09,out=answers[5]
 let a=grams(input)
 for(let [s,r] of samples){let b=grams(s),score=[...a].filter(g=>b.has(g)).length/Math.sqrt(a.size*b.size);if(score>best){best=score;out=r}}
 return out

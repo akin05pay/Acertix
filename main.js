@@ -1,3 +1,4 @@
+import {lab,controls,stop,speak} from './voice'
 import './style.css'
 import {tracks,checks} from './catalog'
 import {createIcons,GraduationCap,BookOpen,Target,ClipboardList,Trophy,School,ArrowRight,LayoutDashboard,Volume2} from 'lucide'
@@ -16,14 +17,14 @@ const ic=n=>'<i data-lucide="'+n+'"></i>'
 const button=(name,action,cls='primary')=>'<button class="'+cls+'" data-do="'+action+'">'+name+'</button>'
 const cash=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
 const topics=()=>tracks[t][5]
-const pages=['Minha trilha','Teste e reforço','Desempenho','Cronograma','Peça prática','Mensalidades']
+const pages=['Minha trilha','Teste e reforço','Desempenho','Cronograma','Peça prática','Mensalidades','Idiomas e vozes']
 const prob=i=>{let s=data.scores[i];return (1+(s.right||0))/(2+(s.n||0))}
 const priority=()=>prob(1)<prob(0)?1:0
 function render(){
 let [name,title,desc]=tracks[t]
 let xp=data.scores.reduce((a,s)=>a+(s.pass?30:0)+(s.extra?20:0),0)
-root.innerHTML='<nav><div class="brand">'+ic('graduation-cap')+'<div>Acerti<span>X</span></div></div><small>Aprendizagem</small>'+pages.map((v,i)=>i===4&&t!==4?'':button(ic(['layout-dashboard','book-open','target','clipboard-list','graduation-cap','school'][i])+v,'p'+i,i===p?'active':'')).join('')+(t===0?'<small>Institucional</small><a href="#rede" id="network">Gestão da rede ↗</a>':'')+'</nav><main><header><select aria-label="Segmento">'+tracks.map(([n],i)=>'<option value="'+i+'" '+(t===i?'selected':'')+'>'+n+'</option>').join('')+'</select><div class="line"><span class="tag warn">Demonstração</span>'+ic('trophy')+xp+' XP</div></header><section><h1>'+(p?pages[p]:title)+'</h1><p>'+desc+'</p>'+[home,test,performancePage,schedule,piece,prices][p]()+'<footer>Exercícios autorais de demonstração • Dados locais neste navegador • Use apenas informações fictícias.</footer></section></main>'
-createIcons({icons});if(choice!==null){root.querySelectorAll('.option').forEach(el=>el.disabled=true);document.querySelector('#feedback')?.scrollIntoView({block:'nearest'})}
+root.innerHTML='<nav><div class="brand">'+ic('graduation-cap')+'<div>Acerti<span>X</span></div></div><small>Aprendizagem</small>'+pages.map((v,i)=>i===4&&t!==4?'':button(ic(['layout-dashboard','book-open','target','clipboard-list','graduation-cap','school','volume-2'][i])+v,'p'+i,i===p?'active':'')).join('')+(t===0?'<small>Institucional</small><a href="#rede" id="network">Gestão da rede ↗</a>':'')+'</nav><main><header><select aria-label="Segmento">'+tracks.map(([n],i)=>'<option value="'+i+'" '+(t===i?'selected':'')+'>'+n+'</option>').join('')+'</select><div class="line"><span class="tag warn">Demonstração</span>'+ic('trophy')+xp+' XP'+button(ic('volume-2')+' Idiomas','p6','')+'</div></header><section><h1>'+(p?pages[p]:title)+'</h1><p>'+(p===6?'Treino de compreensão oral e pronúncia • Quatro idiomas':desc)+'</p>'+[home,test,performancePage,schedule,piece,prices,lab][p]()+'<footer>Exercícios autorais de demonstração • Dados locais neste navegador • Use apenas informações fictícias.</footer></section></main>'
+createIcons({icons});if(p===1&&choice!==null){root.querySelectorAll('.option').forEach(el=>el.disabled=true);document.querySelector('#feedback')?.scrollIntoView({block:'nearest'})}
 }
 function home(){
 return '<article class="hero"><img src="/edu.svg" alt=""><span class="tag">FALCÃO EDU</span><h2>'+['Recupere as bases','Avance na sua trilha','Treine para a prova','Revise a lei','Construa sua peça'][t]+'</h2><p>'+['Duas habilidades, com uma nova questão para verificar cada aprendizado.','Teste seus conhecimentos e leve as dúvidas para a tutoria.','Monte sua agenda com base na data do edital.','Escolha uma alternativa e descubra o fundamento jurídico.','Pratique uma apelação cível em um caso fictício.'][t]+'</p>'+button((t===4?'Redigir peça':t===2?'Planejar concurso':'Começar teste')+ic('arrow-right'),t===4?'p4':t===2?'p3':'p1','')+'</article><div class="grid"><article><h2>Ementa e exercícios</h2>'+topics().map(([s,d],i)=>'<div class="item"><b>'+s+'</b><p>'+d+'</p>'+button(data.scores[i].pass?'Revisar':'Praticar','q'+i,'')+'</div>').join('')+'</article><article><h2>Próxima atividade</h2><p>'+topics()[priority()][1]+'</p>'+(data.scores[priority()].miss?'<div class="chat">Relembre • '+esc(data.scores[priority()].miss)+'</div>':'')+button('Treinar agora','q'+priority())+'<hr><h2>'+cash(tracks[t][3])+'/mês</h2><p>'+(t<2?'Por aluno ativo':'Por pessoa')+' • Valor sugerido</p>'+button('Comparar planos','p5','')+'</article></div>'
@@ -33,7 +34,7 @@ let [subject,skill,prompt,options,correct,reasons,follow,opts,key,why]=topics()[
 let answer=review?key:correct
 let ok=choice===answer
 let feedback=review?(ok?why:checks[2*t+q][choice]+' '+why):reasons.split('|')[choice]
-return '<article><span class="tag">'+(review?'Verificação • 20 XP':'Questão '+(q+1)+' de 2 • 30 XP')+'</span><p>'+subject+' • '+skill+'</p><h2>'+(review?follow:prompt)+'</h2>'+(review?opts:options).split('|').map((a,i)=>button(String.fromCharCode(65+i)+'　'+a,'a'+i,'option '+(choice===i?ok?'good':'bad':''))).join('')+(choice===null?'<p>Selecione uma resposta para receber a orientação do Edu.</p>':'<div class="chat" aria-live="polite"><b>Edu • '+(ok?'Muito bem!':'Vamos revisar?')+'</b><p id="feedback">'+feedback+'</p>'+button(ic('volume-2')+' Ouvir','voice','')+'</div><div class="row">'+button('Tentar novamente','retry','')+(review?(q===0?button('Próxima questão','q1'):'')+button('Ver desempenho','p2'):button('Verificar aprendizado','review'))+'</div>')+'</article>'
+return '<article><span class="tag">'+(review?'Verificação • 20 XP':'Questão '+(q+1)+' de 2 • 30 XP')+'</span><p>'+subject+' • '+skill+'</p><h2>'+(review?follow:prompt)+'</h2>'+(review?opts:options).split('|').map((a,i)=>button(String.fromCharCode(65+i)+'　'+a,'a'+i,'option '+(choice===i?ok?'good':'bad':''))).join('')+(choice===null?'<p>Selecione uma resposta para receber a orientação do Edu.</p>':'<div class="chat" aria-live="polite"><b>Edu • '+(ok?'Muito bem!':'Vamos revisar?')+'</b><p id="feedback">'+feedback+'</p>'+button(ic('volume-2')+' Ouvir','voice','')+controls()+'</div><div class="row">'+button('Tentar novamente','retry','')+(review?(q===0?button('Próxima questão','q1'):'')+button('Ver desempenho','p2'):button('Verificar aprendizado','review'))+'</div>')+'</article>'
 }
 function performancePage(){
 return '<article><h2>Mapa de habilidades</h2><p>Priorizamos a menor taxa de acerto ajustada, somando um acerto e um erro virtuais para reduzir o peso de poucas respostas. É uma estimativa de treino.</p>'+topics().map(([s,d],i)=>{
@@ -52,14 +53,16 @@ return '<article><h2>Caso fictício • Apelação</h2><p>Na 2ª Vara Cível de 
 function prices(){
 return '<article><h2>Estimativa mensal</h2><p>Preços sugeridos para validação comercial. Sem cobrança ou contratação. Na rede pública, o orçamento depende do edital, implantação e suporte.</p><label>Alunos ativos para os planos escolares<input type="number" min="1" max="1000000" value="100" id="qty"></label>'+tracks.map(([s,,,price,d],i)=>'<div class="item"><div class="row"><h3>'+s+'</h3><b>'+cash(price)+(i<2?' / aluno':' / pessoa')+'</b></div><p>'+d+'</p><div class="row">'+(i<2?'<strong>'+cash(price*100)+'/mês</strong>':'')+button('Ver trilha','t'+i,'')+'</div></div>').join('')+'</article>'
 }
-function switchTo(i){t=i;read();p=q=0;choice=null;review=false;render()}
+function switchTo(i){stop();t=i;read();p=q=0;choice=null;review=false;render()}
 root.onchange=e=>{
 let a=e.target
+if(a.matches('[data-speed]'))return
 if(a.tagName==='SELECT')switchTo(+a.value)
 if(a.type==='checkbox'){data.checked[a.value]=a.checked;save();render()}
 }
 root.oninput=e=>{
 let a=e.target
+if(a.matches('[data-speed]'))return
 if(a.tagName==='TEXTAREA'){data.text=a.value;save()}
 if(a.id==='qty')root.querySelectorAll('strong').forEach((s,i)=>s.textContent=a.validity.valid&&a.value?cash(+a.value*tracks[i][3])+'/mês':'Confira a quantidade')
 }
@@ -74,9 +77,8 @@ if(e.target.closest('#network')){e.preventDefault();location.hash='rede';locatio
 let a=e.target.closest('button')?.dataset.do
 if(!a)return
 let i=+a.at(-1)
-if(a==='voice'){
-if(!window.speechSynthesis)return alert('Leitura indisponível')
-let u=new SpeechSynthesisUtterance(document.querySelector('#feedback').innerText);u.lang='pt-BR';speechSynthesis.cancel();speechSynthesis.speak(u);return}
+if(a==='voice')return speak(document.querySelector('#feedback').innerText)
+stop()
 if(a[0]==='t')return switchTo(i)
 if(a[0]==='p'||a[0]==='q'){p=a[0]==='q'?1:i;q=a[0]==='q'?i:0;review=false;choice=null}
 if(a==='review'){review=true;choice=null}
@@ -92,5 +94,5 @@ save()
 }
 render()
 }
-switchTo(0)
+if(location.hash==='#idiomas'){read();p=6;render()}else switchTo(0)
 }

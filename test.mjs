@@ -33,3 +33,18 @@ tracks.flatMap(t=>t[5]).forEach((m,i)=>{
  assert.ok(m[9])
 })
 console.log('Catálogo OK')
+import {clips} from './scripts.mjs'
+import {drills,lessons} from './languages.js'
+for (const [,lang,greeting,lines] of lessons) {
+ assert.equal(lines.length,drills.length)
+ assert.ok(lang && greeting)
+}
+for (const [,choices,index,feedback] of drills){
+ assert.equal(choices.length,feedback.length)
+ assert.ok(choices[index]&&feedback.every(Boolean))
+}
+clips.forEach(([lang,text],i)=>{
+ assert.ok(lessons[lang]&&text)
+ for (let j=0;j<2;j++)assert.ok(readFileSync('public/audio/'+i+'-'+j+'.mp3').length>1500)
+})
+console.log('Áudios OK',clips.length*2)

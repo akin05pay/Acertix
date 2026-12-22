@@ -15,3 +15,10 @@ Tutor por similaridade textual com respostas pré-escritas e leitura do navegado
 
 ## Trilhas comerciais
 Na entrada escolha o segmento. Gestão da rede abre a demonstração institucional anterior. Os cinco planos são hipóteses de preço, sem cobrança. O calendário é manual. O treino usa duas habilidades por segmento, com teste e verificação. O estimador Beta(1,1) prioriza a menor média posterior por habilidade. Repetições afetam essa estimativa, mas não acumulam XP adicional. Orientações pré-escritas por alternativa, sem modelo generativo. A trilha e o rascunho ficam no navegador, sem autenticação ou sincronização. Não usar para classificação oficial ou com dados reais.
+
+## Idiomas e vozes
+Abra /#idiomas ou use Idiomas no cabeçalho. Há quatro atividades iniciais em cada idioma. O aluno pode ouvir, repetir em velocidade reduzida, consultar a transcrição e ouvir a tradução. Cada acerto inédito vale 20 XP no idioma. Preferências e progresso ficam neste navegador. A interface e a correção são em português. Não há captura de microfone nem avaliação automática da fala.
+
+Os MP3 são síntese neural local de frases autorais com [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), modelo Apache-2.0, via [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx). Nenhuma voz real é solicitada ao usuário. Para frases sem gravação, o navegador tenta a síntese de voz do aparelho, que pode ter outro timbre. Os identificadores de voz são pf_dora/pm_alex, af_heart/am_michael, ef_dora/em_alex e if_sara/im_nicola.
+
+Para regenerar, instale ffmpeg e kokoro-onnx==0.6.1 e obtenha kokoro-v1.0.int8.onnx e voices-v1.0.bin da release model-files-v1.0 do kokoro-onnx. Depois execute `python tools/speech.py caminho/modelo.onnx caminho/voices.bin --replace`. Sempre regenere ao editar a ordem ou texto de scripts.mjs, questões ou exercícios. As posições representam os identificadores nos nomes dos arquivos. Em seguida execute npm test e npm run build. A versão HTML gerada por demo.py inclui os áudios para uso sem rede.
