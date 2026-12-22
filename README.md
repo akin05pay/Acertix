@@ -1,0 +1,14 @@
+# AcertiX • escolas públicas
+
+Node 24. Execute `npm ci`, `npm test`, `npm run build` e `npm run dev`. Para gerar uma demonstração portátil sem credenciais, faça o build sem variáveis VITE e execute `python demo.py`. A saída fica no diretório superior.
+
+## Roteiro
+Use apenas dados fictícios. Como aluno, complete uma missão e peça uma dica. Como professor, registre uma melhoria. A coordenação revisa e a secretaria aprova. Confira o histórico como auditor. O seletor simula pessoas e os registros ficam no navegador. Os gráficos são ilustrativos.
+
+## Implantação prevista
+Em um projeto Supabase novo, aplique o SQL de supabase/migrations. Crie contas por convite no Auth e cadastre os vínculos em public.members pelo console administrativo. Use o UUID do Auth em id, identificadores UUID consistentes para network, school e class_id e nome legível em scope. Vercel usa Vite, dist, VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY (chave publicável). Nunca use service_role no cliente. Entrar abre o modo institucional e o seletor desaparece.
+
+Perfis 0 administrador da rede e 1 secretaria acompanham e aprovam na rede. 2 direção acompanha, propõe, revisa ou aprova na escola. 3 coordenação acompanha, propõe e revisa na escola. 4 professor acompanha e propõe na turma. 5 aluno registra conclusões próprias. 6 auditor consulta na rede. A aprovação exige revisão e três autores distintos. Eventos sem edição ou exclusão pelos usuários. O histórico não cobre acessos, exportações ou operações privilegiadas. Testes locais usam PGlite e simulam auth.uid().
+
+## Limites da demonstração
+Tutor por similaridade textual com respostas pré-escritas e leitura do navegador. Sem IA generativa, microfone ou Google Classroom. Conclusões declaradas pelo cliente não devem valer como avaliação oficial. Não há cadastro de redes pela interface. Antes de um piloto real, validar permissões e sessões na infraestrutura final, correção no servidor, privacidade de menores, retenção, acessibilidade, logs de acesso, recuperação, suporte, SLA e requisitos de cada edital. Sem certificação ou parceria oficial.
