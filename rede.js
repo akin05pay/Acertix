@@ -1,8 +1,8 @@
 import {controls,stop,speakSchool} from './voice'
 import './style.css'
-import {createIcons,GraduationCap,LayoutDashboard,BookOpen,ShieldCheck,Users,ArrowRight,Target,Trophy,School,MessagesSquare,Download,Volume2,ClipboardList,Building2} from 'lucide'
+import {createIcons,GraduationCap,LayoutDashboard,BookOpen,ShieldCheck,Users,ArrowRight,Target,Trophy,School,MessagesSquare,Download,Volume2,ClipboardList,Building2,Menu,X} from 'lucide'
 import {createClient} from '@supabase/supabase-js'
-const icons={GraduationCap,LayoutDashboard,BookOpen,ShieldCheck,Users,ArrowRight,Target,Trophy,School,MessagesSquare,Download,Volume2,ClipboardList,Building2}
+const icons={GraduationCap,LayoutDashboard,BookOpen,ShieldCheck,Users,ArrowRight,Target,Trophy,School,MessagesSquare,Download,Volume2,ClipboardList,Building2,Menu,X}
 const env=import.meta.env, db=env.VITE_SUPABASE_URL&&env.VITE_SUPABASE_ANON_KEY?createClient(env.VITE_SUPABASE_URL,env.VITE_SUPABASE_ANON_KEY):null
 const roles=['Administrador','Secretaria','Direção','Coordenação','Professor','Aluno','Auditoria']
 const scope=['Plataforma','Rede municipal','EM Horizonte','EM Horizonte','6º A','6º A','Controle interno']
@@ -16,7 +16,9 @@ const allowed=()=>role===5?[0,1,2]:role===6?[0,3,4]:[0,1,2,3,4]
 const done=i=>events.some(e=>e.kind==='conclusao'&&e.detail===missions[i][0])
 const total=()=>missions.filter((_,i)=>done(i)).length
 function render(){
-app.innerHTML='<nav><div class="brand">'+icon('graduation-cap')+'<div>Acerti<span>X</span></div></div><small>Espaço educacional</small>'+allowed().map(i=>(i===3?'<small>Gestão</small>':'')+btn(icon(symbols[i])+nav[i],'page'+i,page===i?'active':'')).join('')+'</nav><main><header><div class="line">'+icon('building-2')+escape(member?.scope||scope[role])+'</div><div class="line">'+(member?roles[role]+btn('Sair','exit'):'<span class="tag warn">Demonstração</span><select aria-label="Simular perfil">'+roles.map((r,i)=>'<option value="'+i+'" '+(role===i?'selected':'')+'>'+r+'</option>').join('')+'</select>'+(db?btn('Entrar','login'):''))+'</div></header><section><h1>'+(page?nav[page]:role===5?'Olá, estudante!':'Painel de acompanhamento')+'</h1><p>'+(member?'Ambiente institucional':'Dados fictícios • Alterações salvas neste navegador')+'</p>'+[home,list,tutor,improvements,audit][page]()+'<footer>AcertiX • Ensino público &nbsp; / &nbsp; Não informe dados pessoais nesta demonstração.</footer></section></main>'
+document.body.classList.add('learning')
+document.body.classList.remove('drawer')
+app.innerHTML='<div class="mobile"><button data-action="menu" aria-label="Abrir menu">'+icon('menu')+'</button><div class="brand">Acerti<span>X</span></div></div><button class="shade" data-action="dismiss" aria-label="Fechar navegação"></button><nav><button class="dismiss" data-action="dismiss" aria-label="Fechar menu">'+icon('x')+'</button><div class="brand">'+icon('graduation-cap')+'<div>Acerti<span>X</span></div></div><small>Espaço educacional</small>'+allowed().map(i=>(i===3?'<small>Gestão</small>':'')+btn(icon(symbols[i])+nav[i],'page'+i,page===i?'active':'')).join('')+'<button data-action="back">← Todas as trilhas</button></nav><main><header><div class="line">'+icon('building-2')+escape(member?.scope||scope[role])+'</div><div class="line">'+(member?roles[role]+btn('Sair','exit'):'<span class="tag warn">Demonstração</span><select aria-label="Simular perfil">'+roles.map((r,i)=>'<option value="'+i+'" '+(role===i?'selected':'')+'>'+r+'</option>').join('')+'</select>'+(db?btn('Entrar','login'):''))+'</div></header><section><h1>'+(page?nav[page]:role===5?'Olá, estudante!':'Painel de acompanhamento')+'</h1><p>'+(member?'Ambiente institucional':'Dados fictícios • Alterações salvas neste navegador')+'</p>'+[home,list,tutor,improvements,audit][page]()+'<footer>AcertiX • Ensino público &nbsp; / &nbsp; Não informe dados pessoais nesta demonstração.</footer></section></main>'
 createIcons({icons})
 }
 function home(){
@@ -74,6 +76,8 @@ document.addEventListener('click',async e=>{
 let a=e.target.closest('button')?.dataset.action
 if(!a||['ask','submit','auth'].includes(a))return
 e.preventDefault()
+if(a==='menu'||a==='dismiss'){document.body.classList.toggle('drawer',a==='menu');return}
+if(a==='back'){location.hash='';location.reload();return}
 let i=Number(a.at(-1))
 if(a.startsWith('page')&&allowed().includes(i)){page=i;render()}
 if(a.startsWith('quiz')||a.startsWith('help')){question=i;quiz(a.startsWith('help'))}
@@ -121,3 +125,5 @@ for(let [s,r] of samples){let b=grams(s),score=[...a].filter(g=>b.has(g)).length
 return out
 }
 load().catch(()=>{app.textContent='Falha ao carregar o vínculo institucional. Recarregue a página.'})
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('drawer')})
