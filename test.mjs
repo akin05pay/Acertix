@@ -48,3 +48,15 @@ clips.forEach(([lang,text],i)=>{
  for (let j=0;j<2;j++)assert.ok(readFileSync('public/audio/'+i+'-'+j+'.mp3').length>1500)
 })
 console.log('Áudios OK',clips.length*2)
+import region from './api/region.js'
+import {profiles} from './accents.js'
+for(const [country,code,expected] of [['BR','RJ','RJ'],['BR','XX',null],['US','PA',null],['BR',undefined,null]]){
+ region({method:'GET',headers:{'x-vercel-ip-country':country,'x-vercel-ip-country-region':code}},{
+  setHeader(k,v){assert.match(v,/no-store/)},
+  status(n){assert.equal(n,200);return this},
+  json(body){assert.deepEqual(body,{region:expected})}
+ })
+}
+assert.equal(new Set(profiles.map(p=>p[0])).size,profiles.length)
+for(const [, ,pass,retry] of profiles)assert.ok(pass&&retry&&pass!==retry)
+console.log('Perfis OK')

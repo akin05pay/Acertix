@@ -9,3 +9,5 @@ for(const d of drills)for(const text of d[3])clips.push([0,text])
 import {missions,answers} from './school.js'
 for(const m of missions)clips.push([0,m[2]],[0,m[5]])
 for(const a of answers)clips.push([0,a])
+import {profiles} from './accents.js'
+for(const [, ,pass,retry] of profiles)clips.push([0,pass],[0,retry])

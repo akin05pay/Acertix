@@ -1,3 +1,4 @@
+import {choose,suggest,panel,encouragement} from './regional'
 import {lessons,drills} from './languages'
 import {answers} from './school'
 import {clips} from './scripts.mjs'
@@ -18,9 +19,16 @@ export function stop(){
  window.speechSynthesis?.cancel()
  status('')
 }
+export function explain(text,ok){
+ const intro=encouragement(ok)
+ return intro?speak(intro,'pt-BR',false,[text]):speak(text)
+}
 export function speakSchool(question,response){
  const prefix=[answers[1],answers[9]].find(s=>response.startsWith(s+' '))
- speak(question,'pt-BR',false,prefix?[prefix,response.slice(prefix.length+1)]:[response])
+ const win=response.startsWith('Muito bem!')
+ const intro=win||prefix===answers[9]?encouragement(win):''
+ const parts=prefix?[prefix,response.slice(prefix.length+1)]:[response]
+ speak(question,'pt-BR',false,intro?[intro,...parts]:parts)
 }
 export function speak(text,lang='pt-BR',slow=false,queue=[]){
  stop()
@@ -60,11 +68,11 @@ export function lab(){
  const [topic,options,correct,notes]=drills[step]
  const result=answer!==null
  const ok=answer===correct
- return '<div id="lab"><div class="line langs">'+lessons.map(([n],i)=>btn(n,'lang'+i,language===i?'primary':'')).join('')+'</div>'+
+ return '<div id="lab">'+panel()+'<div class="line langs">'+lessons.map(([n],i)=>btn(n,'lang'+i,language===i?'primary':'')).join('')+'</div>'+
  '<div class="grid"><article><div class="smallVoice">'+controls()+'</div><div class="row"><span class="tag">Iniciante • '+(step+1)+' de 4</span><b>'+earned(language)*20+' / 80 XP</b></div><progress value="'+earned(language)+'" max="4"></progress><h2>'+topic+'</h2><p>Ouça a frase e escolha o que ela quer dizer.</p>'+
  '<div class="record"><div class="line">'+btn('▶ Ouvir em '+name,'line','primary')+btn('Mais devagar','slow')+'</div><details '+(result?'open':'')+'><summary>Transcrição e tradução</summary><b lang="'+lang+'">'+phrases[step]+'</b><p>'+(language?lessons[0][3][step]:lessons[1][3][step])+'</p>'+btn(language?'Ouvir em português':'Ouvir em inglês','compare')+'</details></div>'+
  options.map((o,i)=>'<button data-sound="pick'+i+'" class="option '+(answer===i?ok?'good':'bad':'')+'" '+(result?'disabled':'')+'>'+o+'</button>').join('')+
- (result?'<div class="chat" role="status"><b>'+(ok?'Muito bem!':'Vamos ouvir outra vez?')+'</b><p>'+notes[answer]+'</p>'+btn('Ouvir explicação','note')+'</div><div class="row">'+btn('Repetir','retry')+btn(step===3?'Voltar ao início':'Avançar','next','primary')+'</div>':'')+
+ (result?'<div class="chat" role="status"><b>'+(encouragement(ok)||(ok?'Muito bem!':'Vamos ouvir outra vez?'))+'</b><p>'+notes[answer]+'</p>'+btn('Ouvir explicação','note')+'</div><div class="row">'+btn('Repetir','retry')+btn(step===3?'Voltar ao início':'Avançar','next','primary')+'</div>':'')+
  '</article><article><h2>Voz do tutor</h2><p>Escolha a voz e o ritmo das falas. A preferência vale também para as explicações das trilhas.</p><div class="largeVoice">'+controls()+'</div>'+btn('▶ Testar voz','greeting')+'<p class="sample" lang="'+lang+'">'+greet+'</p><hr><h2>Pratique em voz alta</h2><p>Ouça primeiro. Repita no mesmo ritmo e depois tente sem ler. O microfone fica desligado.</p>'+drills.map(([title],j)=>btn((progress[language+'-'+j]?'✓ ':'')+title,'lesson'+j,j===step?'active':'')).join('')+'</article></div></div>'
 }
 function redraw(){
@@ -73,6 +81,15 @@ function redraw(){
  else document.querySelectorAll('.voices').forEach(el=>el.outerHTML=controls())
 }
 document.addEventListener('change',e=>{
+ if(e.target.id==='accent'){
+  e.stopPropagation()
+  stop()
+  choose(e.target.value)
+  redraw()
+  document.querySelector('#regional').open=true
+  document.querySelector('#accent').focus()
+  return
+ }
  if(!e.target.matches('[data-speed]'))return
  rate=Number(e.target.value)
  document.querySelectorAll("[data-speed]").forEach(el=>el.value=rate)
@@ -93,7 +110,10 @@ document.addEventListener('click',e=>{
  }
  if(a==='greeting')return speak(greet,lang)
  if(a==='line'||a==='slow')return speak(phrases[step],lang,a==='slow')
- if(a==='note')return speak(drills[step][3][answer])
+ if(a==='note')return explain(drills[step][3][answer],answer===drills[step][2])
+ if(a==='locate')return suggest()
+ if(a==='accept'){choose(e.target.dataset.region);redraw();return}
+ if(a==='cheer'||a==='again')return speak(encouragement(a==='cheer'))
  if(a.startsWith('gender')){
   gender=i;localStorage.axVoice=i;document.querySelectorAll('.voices').forEach(el=>el.outerHTML=controls())
   return document.querySelector('#lab')?speak(greet,lang):speak(lessons[0][2])

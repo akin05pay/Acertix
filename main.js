@@ -1,4 +1,5 @@
-import {lab,controls,stop,speak} from './voice'
+import {encouragement} from './regional'
+import {lab,controls,stop,explain} from './voice'
 import './style.css'
 import {tracks,checks} from './catalog'
 import {createIcons,GraduationCap,BookOpen,Target,ClipboardList,Trophy,School,ArrowRight,LayoutDashboard,Volume2} from 'lucide'
@@ -34,7 +35,7 @@ let [subject,skill,prompt,options,correct,reasons,follow,opts,key,why]=topics()[
 let answer=review?key:correct
 let ok=choice===answer
 let feedback=review?(ok?why:checks[2*t+q][choice]+' '+why):reasons.split('|')[choice]
-return '<article><span class="tag">'+(review?'Verificação • 20 XP':'Questão '+(q+1)+' de 2 • 30 XP')+'</span><p>'+subject+' • '+skill+'</p><h2>'+(review?follow:prompt)+'</h2>'+(review?opts:options).split('|').map((a,i)=>button(String.fromCharCode(65+i)+'　'+a,'a'+i,'option '+(choice===i?ok?'good':'bad':''))).join('')+(choice===null?'<p>Selecione uma resposta para receber a orientação do Edu.</p>':'<div class="chat" aria-live="polite"><b>Edu • '+(ok?'Muito bem!':'Vamos revisar?')+'</b><p id="feedback">'+feedback+'</p>'+button(ic('volume-2')+' Ouvir','voice','')+controls()+'</div><div class="row">'+button('Tentar novamente','retry','')+(review?(q===0?button('Próxima questão','q1'):'')+button('Ver desempenho','p2'):button('Verificar aprendizado','review'))+'</div>')+'</article>'
+return '<article><span class="tag">'+(review?'Verificação • 20 XP':'Questão '+(q+1)+' de 2 • 30 XP')+'</span><p>'+subject+' • '+skill+'</p><h2>'+(review?follow:prompt)+'</h2>'+(review?opts:options).split('|').map((a,i)=>button(String.fromCharCode(65+i)+'　'+a,'a'+i,'option '+(choice===i?ok?'good':'bad':''))).join('')+(choice===null?'<p>Selecione uma resposta para receber a orientação do Edu.</p>':'<div class="chat" aria-live="polite"><b>Edu • '+(encouragement(ok)||(ok?'Muito bem!':'Vamos revisar?'))+'</b><p id="feedback">'+feedback+'</p>'+button(ic('volume-2')+' Ouvir','voice','')+controls()+'</div><div class="row">'+button('Tentar novamente','retry','')+(review?(q===0?button('Próxima questão','q1'):'')+button('Ver desempenho','p2'):button('Verificar aprendizado','review'))+'</div>')+'</article>'
 }
 function performancePage(){
 return '<article><h2>Mapa de habilidades</h2><p>Priorizamos a menor taxa de acerto ajustada, somando um acerto e um erro virtuais para reduzir o peso de poucas respostas. É uma estimativa de treino.</p>'+topics().map(([s,d],i)=>{
@@ -77,7 +78,7 @@ if(e.target.closest('#network')){e.preventDefault();location.hash='rede';locatio
 let a=e.target.closest('button')?.dataset.do
 if(!a)return
 let i=+a.at(-1)
-if(a==='voice')return speak(document.querySelector('#feedback').innerText)
+if(a==='voice')return explain(document.querySelector('#feedback').innerText,choice===topics()[q][review?8:4])
 stop()
 if(a[0]==='t')return switchTo(i)
 if(a[0]==='p'||a[0]==='q'){p=a[0]==='q'?1:i;q=a[0]==='q'?i:0;review=false;choice=null}
