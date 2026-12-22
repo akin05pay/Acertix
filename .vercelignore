@@ -1,0 +1,6 @@
+supabase/
+tools/
+test.mjs
+demo.py
+demo.html
+.env*

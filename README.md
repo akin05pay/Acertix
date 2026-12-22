@@ -27,3 +27,10 @@ Para regenerar, instale ffmpeg e kokoro-onnx==0.6.1 e obtenha kokoro-v1.0.int8.o
 Em Idiomas e vozes, abra Expressões regionais. A escolha é opcional, desativada por padrão e local ao navegador. Em aparelhos compartilhados, volte a Padrão para limpar a escolha. O vocabulário é uma lista fechada em accents.js, restrita ao incentivo e à revisão. Evite termos depreciativos, palavrões, julgamentos pessoais ou afirmações de identidade regional. Antes do uso escolar, valide repertório e pronúncia com docentes e falantes locais. A seleção altera as vinhetas, sem regravar o restante da aula. Os perfis sintetizados são experimentais e não representam todos os sotaques de uma UF.
 
 A rota GET /api/region usa metadados de localização aproximada da Vercel apenas ao clicar em Sugerir pelo IP. A função não lê o endereço IP bruto, não grava localização e não usa APIs de terceiros. A infraestrutura pode processar dados de conexão conforme sua política. A UF pode estar incorreta em redes de operadora ou VPN. A sugestão exige confirmação. A versão estática e o HTML local permitem seleção manual. Revise privacidade e regras da rede antes de ativar o recurso em produção com menores.
+
+## Importação da demonstração na Vercel
+
+1. Abra [New Project](https://vercel.com/new), selecione a equipe de destino da AcertiX e importe o repositório existente `akin05pay/Acertix` usando a branch `main`.
+2. Use a raiz do repositório, Node.js 24 e o nome sugerido `acertix-demo` se disponível. O vercel.json configura Vite, npm run build e a saída dist. Não é preciso definir variáveis de ambiente para a demonstração local ao navegador. Não adicione credenciais de produção.
+3. Clique em Deploy e confira o domínio atribuído em Domains. Teste o domínio de produção em uma janela anônima antes de compartilhá-lo. Confira o acesso sem login, uma questão com áudio e o simulador. A sugestão de região precisa da função /api/region da Vercel.
+4. Use somente dados fictícios. Noindex reduz indexação, mas não restringe acesso.

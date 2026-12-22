@@ -2,8 +2,8 @@ import {encouragement} from './regional'
 import {lab,controls,stop,explain} from './voice'
 import './style.css'
 import {tracks,checks} from './catalog'
-import {createIcons,GraduationCap,BookOpen,Target,ClipboardList,Trophy,School,ArrowRight,LayoutDashboard,Volume2,Menu,X,Calculator,FlaskConical,Scale,Gavel,ChevronRight,Sparkles,Languages,CalendarDays,Wallet,ChartNoAxesColumn} from 'lucide'
-const icons={GraduationCap,BookOpen,Target,ClipboardList,Trophy,School,ArrowRight,LayoutDashboard,Volume2,Menu,X,Calculator,FlaskConical,Scale,Gavel,ChevronRight,Sparkles,Languages,CalendarDays,Wallet,ChartNoAxesColumn}
+import {createIcons,GraduationCap,BookOpen,Target,ClipboardList,Trophy,School,ArrowRight,LayoutDashboard,Volume2,Menu,Check,X,Calculator,FlaskConical,Scale,Gavel,ChevronRight,Sparkles,Languages,CalendarDays,Wallet,ChartNoAxesColumn} from 'lucide'
+const icons={GraduationCap,BookOpen,Target,ClipboardList,Trophy,School,ArrowRight,LayoutDashboard,Volume2,Menu,Check,X,Calculator,FlaskConical,Scale,Gavel,ChevronRight,Sparkles,Languages,CalendarDays,Wallet,ChartNoAxesColumn}
 if(location.hash==='#rede') {
 
  import('./rede')
@@ -25,11 +25,11 @@ const priority=()=>prob(1)<prob(0)?1:0
 function render(){
 let [name,title,desc]=tracks[t]
 let xp=data.scores.reduce((a,s)=>a+(s.pass?30:0)+(s.extra?20:0),0)
-root.innerHTML='<div class="mobile"><button data-do="menu" aria-label="Abrir menu">'+ic('menu')+'</button><div class="brand">Acerti<span>X</span></div><span class="xp">'+ic('trophy')+xp+' XP</span></div><button class="shade" data-do="dismiss" aria-label="Fechar navegação"></button><nav id="navigation"><button class="dismiss" data-do="dismiss" aria-label="Fechar menu">'+ic('x')+'</button><div class="brand">'+ic('graduation-cap')+'<div>Acerti<span>X</span></div></div><small>Aprendizagem</small>'+[0,1,2,3,4,6,5].map(i=>i===4&&t!==4?'':(i===5?'<small>Institucional</small>':'')+button(ic(['layout-dashboard','book-open','chart-no-axes-column','calendar-days','graduation-cap','wallet','languages'][i])+pages[i],'p'+i,i===p?'active':'')).join('')+(t===0?'<a href="#rede" id="network">'+ic('school')+' Gestão da rede ↗</a>':'')+'</nav><main><header><label class="picker">Segmento<select aria-label="Segmento">'+tracks.map(([n],i)=>'<option value="'+i+'" '+(t===i?'selected':'')+'>'+n+'</option>').join('')+'</select></label><div class="line"><span class="demo">Demonstração</span><span class="xp">'+ic('trophy')+xp+' XP</span></div></header><section><h1>'+(p?pages[p]:title)+'</h1><p>'+(p===6?'Treino de compreensão oral e pronúncia • Quatro idiomas':desc)+'</p>'+[home,test,performancePage,schedule,piece,prices,lab][p]()+'<footer>Exercícios autorais de demonstração • Dados locais neste navegador • Use apenas informações fictícias.</footer></section></main>'
+root.innerHTML='<div class="mobile"><button data-do="menu" aria-label="Abrir menu">'+ic('menu')+'</button><div class="brand">Acerti<span>X</span></div><span class="xp">'+ic('trophy')+xp+' XP</span></div><button class="shade" data-do="dismiss" aria-label="Fechar navegação"></button><nav id="navigation"><button class="dismiss" data-do="dismiss" aria-label="Fechar menu">'+ic('x')+'</button><div class="brand">'+ic('graduation-cap')+'<div>Acerti<span>X</span></div></div><small>Aprendizagem</small>'+[0,1,2,3,4,6,5].map(i=>i===4&&t!==4?'':(i===5?'<small>Institucional</small>':'')+button(ic(['layout-dashboard','book-open','chart-no-axes-column','calendar-days','graduation-cap','wallet','languages'][i])+pages[i],'p'+i,i===p?'active':'')).join('')+(t===0?'<a href="#rede" id="network">'+ic('school')+' Gestão da rede ↗</a>':'')+'</nav><main><header><label class="picker">Segmento<select aria-label="Segmento">'+tracks.map(([n],i)=>'<option value="'+i+'" '+(t===i?'selected':'')+'>'+n+'</option>').join('')+'</select></label><div class="line"><span class="demo">Demonstração</span><span class="xp">'+ic('trophy')+xp+' XP</span></div></header><section><h1>'+(p?pages[p]:title)+'</h1><p>'+([desc,'Pratique no seu ritmo e ouça a explicação do tutor.','Veja seus resultados e escolha o próximo exercício.','Organize sua preparação por data.',desc,'Compare as opções para escolas e estudantes.','Treino de compreensão oral e pronúncia • Quatro idiomas'][p])+'</p>'+[home,test,performancePage,schedule,piece,prices,lab][p]()+'<footer>Exercícios autorais de demonstração • Dados locais neste navegador • Use apenas informações fictícias.</footer></section></main>'
 createIcons({icons})
 root.querySelector('nav .active')?.setAttribute('aria-current','page')
 document.body.classList.remove('drawer')
-if(p===1&&choice!==null){root.querySelectorAll('.option').forEach(el=>el.disabled=true);document.querySelector('#feedback')?.scrollIntoView({block:'nearest'})}
+if(p===1&&choice!==null){root.querySelectorAll('.option').forEach(el=>el.disabled=true);document.querySelector('.mentor')?.scrollIntoView({block:'nearest'})}
 }
 function home(){
  const scores=data.scores
@@ -49,16 +49,29 @@ function home(){
  '<div class="shortcuts">'+[['languages','Idiomas e vozes','Pratique a escuta','p6'],['calendar-days','Cronograma','Planeje seus estudos','p3'],['target','Reforço','Treine sua prioridade','q'+priority()]].map(([icon,title,desc,action])=>button('<span class="tile">'+ic(icon)+'</span><span>'+title+'<small>'+desc+'</small></span>'+ic('chevron-right'),action,'shortcut')).join('')+'</div>'
 }
 function test(){
-let [subject,skill,prompt,options,correct,reasons,follow,opts,key,why]=topics()[q]
-let answer=review?key:correct
-let ok=choice===answer
-let feedback=review?(ok?why:checks[2*t+q][choice]+' '+why):reasons.split('|')[choice]
-return '<article><span class="tag">'+(review?'Verificação • 20 XP':'Questão '+(q+1)+' de 2 • 30 XP')+'</span><p>'+subject+' • '+skill+'</p><h2>'+(review?follow:prompt)+'</h2>'+(review?opts:options).split('|').map((a,i)=>button(String.fromCharCode(65+i)+'　'+a,'a'+i,'option '+(choice===i?ok?'good':'bad':''))).join('')+(choice===null?'<p>Selecione uma resposta para receber a orientação do Edu.</p>':'<div class="chat" aria-live="polite"><b>Edu • '+(encouragement(ok)||(ok?'Muito bem!':'Vamos revisar?'))+'</b><p id="feedback">'+feedback+'</p>'+button(ic('volume-2')+' Ouvir','voice','')+controls()+'</div><div class="row">'+button('Tentar novamente','retry','')+(review?(q===0?button('Próxima questão','q1'):'')+button('Ver desempenho','p2'):button('Verificar aprendizado','review'))+'</div>')+'</article>'
+ const [subject,skill,prompt,options,correct,reasons,follow,opts,key,why]=topics()[q]
+ const answer=review?key:correct
+ const ok=choice===answer, answered=choice!==null
+ const feedback=review?(ok?why:checks[2*t+q][choice]+' '+why):reasons.split('|')[choice]
+ const letters=(review?opts:options).split('|').map((text,i)=>{
+  const chosen=choice===i
+  return button('<span class="letter">'+String.fromCharCode(65+i)+'</span><span>'+text+'</span>'+(chosen?ic(ok?'check':'x'):''),'a'+i,'option '+(chosen?ok?'good':'bad':''))
+ }).join('')
+ const steps=topics().flatMap((_,i)=>[data.scores[i].pass,data.scores[i].extra]).map((passed,i)=>'<span class="'+(passed?'complete':i===2*q+Number(review)?'current':'')+'"></span>').join('')
+ const next=review?(q===0?button('Próxima questão '+ic('arrow-right'),'q1'):button('Ver desempenho '+ic('arrow-right'),'p2')):button('Verificar aprendizado '+ic('arrow-right'),'review')
+ return '<div class="grid quiz"><article><div class="row"><span class="tag">'+(review?'Verificação':'Questão '+(q+1)+' de 2')+'</span><span class="xp">'+ic('trophy')+(review?20:30)+' XP</span></div><div class="steps">'+steps+'</div><small>'+subject+' • '+skill+'</small><h2>'+(review?follow:prompt)+'</h2>'+letters+'</article>'+
+ '<article class="mentor"><div class="guide"><img src="/edu.svg" alt=""><div><small>SEU TUTOR</small><h2>Falcão Edu</h2></div></div>'+
+ (answered?'<div aria-live="polite"><span class="tag '+(ok?'':'warn')+'">'+(ok?'Resposta correta':'Resposta incorreta')+'</span><h3>'+(encouragement(ok)||(ok?'Muito bem!':'Vamos revisar?'))+'</h3><p id="feedback">'+feedback+'</p>'+button(ic('volume-2')+' Ouvir explicação','voice','soft')+'<small data-speaking role="status"></small><details><summary>Voz e velocidade</summary>'+controls()+'</details></div><div class="actions">'+next+button('Tentar novamente','retry','')+'</div>':'<h3>Escolha uma alternativa</h3><p>Vou explicar a sua escolha e ajudar você a decidir o que revisar.</p><small>Você pode tentar de novo sem perder pontos.</small>')+'</article></div>'
 }
 function performancePage(){
-return '<article><h2>Mapa de habilidades</h2><p>Priorizamos a menor taxa de acerto ajustada, somando um acerto e um erro virtuais para reduzir o peso de poucas respostas. É uma estimativa de treino.</p>'+topics().map(([s,d],i)=>{
-let r=data.scores[i]
-return '<div class="item"><b>'+s+'</b><p>'+d+'</p>'+(r.n?'<progress max="1" value="'+prob(i)+'"></progress><p>'+(r.right||0)+' de '+r.n+' acertos • '+Math.round(prob(i)*100)+'% ajustados</p>'+(r.extra?'<span class="tag">Verificação concluída</span>':'')+(r.miss?'<p>Última orientação • '+esc(r.miss)+'</p>':''):'<p>Ainda sem tentativas</p>')+button('Praticar','q'+i,'')+'</div>'}).join('')+button('Reforçar prioridade','q'+priority())+'</article>'
+ const attempts=data.scores.reduce((n,r)=>n+(r.n||0),0)
+ const correct=data.scores.reduce((n,r)=>n+(r.right||0),0)
+ const verified=data.scores.filter(s=>s.extra).length
+ return '<div class="stats">'+[['book-open','Tentativas',attempts],['target','Acertos',correct],['trophy','Verificações',verified+'/2']].map(([icon,title,n])=>'<article class="line"><span class="tile">'+ic(icon)+'</span><div><small>'+title+'</small><b>'+n+'</b></div></article>').join('')+'</div>'+
+ '<div class="skills">'+topics().map(([subject,desc],i)=>{
+ const r=data.scores[i],pct=r.n?Math.round((r.right||0)*100/r.n):0
+ return '<article><span class="tag '+(i===priority()?'warn':'')+'">'+(i===priority()?'Próximo treino':r.extra?'Verificação concluída':'Na trilha')+'</span><h2>'+subject+'</h2><p>'+desc+'</p><progress max="100" value="'+pct+'"></progress><p>'+(r.n?(r.right||0)+' de '+r.n+' acertos • '+pct+'%':'Ainda sem tentativas')+'</p>'+(r.miss?'<div class="chat"><b>Última dica do Edu</b><br>'+esc(r.miss)+'</div>':'')+button('Praticar '+ic('arrow-right'),'q'+i,i===priority()?'primary':'soft')+'</article>'
+ }).join('')+'</div><details class="method"><summary>Como o próximo treino é escolhido?</summary><p>Os cartões mostram seus acertos reais, incluindo repetições. Para escolher a prioridade, o tutor soma um acerto e um erro virtuais a cada habilidade e recomenda a menor taxa ajustada. Em caso de empate, começa pela primeira.</p></details>'
 }
 const iso=d=>d.toISOString().slice(0,10)
 function schedule(){
@@ -70,7 +83,8 @@ function piece(){
 return '<article><h2>Caso fictício • Apelação</h2><p>Na 2ª Vara Cível de Vila Azul, a sentença condenou Ana a pagar dívida já quitada. O recibo assinado pelo credor está nos autos e foi considerado insuficiente. A intimação ocorreu hoje. Redija a interposição e as razões para reformar a sentença.</p><textarea aria-label="Rascunho" placeholder="Escreva sua peça aqui…">'+esc(data.text)+'</textarea><h3>Autoavaliação • '+data.checked.filter(Boolean).length+'/5</h3>'+['Enderecei ao juízo de origem e identifiquei as partes','Justifiquei cabimento e tempestividade','Tratei do preparo ou da dispensa aplicável','Confrontei o fundamento da sentença com o recibo e o art. 320 do Código Civil','Pedi provimento para reformar a sentença e julgar improcedente a cobrança'].map((s,i)=>'<label class="line item"><input type="checkbox" value="'+i+'" '+(data.checked[i]?'checked':'')+'>'+s+'</label>').join('')+'<p>Rascunho salvo localmente. Sem correção oficial.</p></article>'
 }
 function prices(){
-return '<article><h2>Estimativa mensal</h2><p>Preços sugeridos para validação comercial. Sem cobrança ou contratação. Na rede pública, o orçamento depende do edital, implantação e suporte.</p><label>Alunos ativos para os planos escolares<input type="number" min="1" max="1000000" value="100" id="qty"></label>'+tracks.map(([s,,,price,d],i)=>'<div class="item"><div class="row"><h3>'+s+'</h3><b>'+cash(price)+(i<2?' / aluno':' / pessoa')+'</b></div><p>'+d+'</p><div class="row">'+(i<2?'<strong>'+cash(price*100)+'/mês</strong>':'')+button('Ver trilha','t'+i,'')+'</div></div>').join('')+'</article>'
+ const cards=tracks.map(([name,,,price,d],i)=>'<article class="plan '+(t===i?'selected':'')+'"><div class="row"><span class="tile">'+ic(['school','graduation-cap','clipboard-list','book-open','scale'][i])+'</span>'+(t===i?'<span class="tag">Trilha atual</span>':'')+'</div><h2>'+name+'</h2><div class="amount">'+cash(price)+'</div><small>por '+(i<2?'aluno ativo':'pessoa')+' / mês</small><p>'+d+'</p>'+(i<2?'<strong aria-live="polite">'+cash(price*100)+'/mês</strong>':'')+button('Ver trilha '+ic('arrow-right'),'t'+i,t===i?'primary':'soft')+'</article>')
+ return '<div class="row pricing"><div><h2>Planos escolares</h2><p>Simule o total mensal para sua instituição.</p></div><label>Alunos ativos<input type="number" min="1" max="1000000" value="100" id="qty"></label></div><div class="skills">'+cards.slice(0,2).join('')+'</div><h2>Planos individuais</h2><div class="individual">'+cards.slice(2).join('')+'</div><p class="method">Preços sugeridos, sem cobrança ou contratação. Na rede pública, o orçamento depende do edital, da implantação e do suporte.</p>'
 }
 function switchTo(i){stop();t=i;read();p=q=0;choice=null;review=false;render()}
 root.onchange=e=>{
@@ -103,7 +117,7 @@ if(e.target.closest('#network')){e.preventDefault();location.hash='rede';locatio
 let a=e.target.closest('button')?.dataset.do
 if(!a)return
 if(a==='menu'||a==='dismiss')return toggleMenu(a==='menu')
-if(['p','q','t','v'].includes(a[0]))window.scrollTo(0,0)
+if(['p','q','t','v','r'].includes(a[0]))window.scrollTo(0,0)
 let i=+a.at(-1)
 if(a==='voice')return explain(document.querySelector('#feedback').innerText,choice===topics()[q][review?8:4])
 stop()
